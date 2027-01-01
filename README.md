@@ -4,6 +4,8 @@
 
 Blur a name, a few paragraphs, or an image in an Obsidian note. Use the four ribbon buttons to switch from everyday writing to sharing just the headings or hiding the whole workspace.
 
+![A name, a budget and a guest pass are blurred in a studio visit note. Hovering over the pass reveals only the image.](./docs/images/preview.png)
+
 **Before sharing your screen**, check the result in Reading view, especially for images. Some embeds render differently in Live Preview. Blur is a visual effect. The original text and files remain readable in your vault. Switching to Source mode, searching, or opening a file elsewhere can expose the contents.
 
 ## Hide a selection
@@ -13,13 +15,18 @@ Blur a name, a few paragraphs, or an image in an Obsidian note. Use the four rib
 3. Move the pointer away to see the blur in Live Preview or Reading view. Hover to read the text, or choose double-click in the settings.
 4. To edit a hidden passage, place the cursor inside it. Move the cursor outside the passage to hide it again. To remove its markers, right-click inside it and choose **Unhide selection**.
 
-Privacy Lens saves a pair of `++` markers around each selected passage. For a multiline selection, it marks each nonblank line separately. To hide an image, select its full embed, including the brackets. You can also type the markers yourself.
+![In Live Preview, drag across Riley Chen, right-click and choose Hide selection. Hover to read the name and move away to hide it again.](./docs/images/selection.gif)
+
+Privacy Lens wraps each selected passage in `++` and marks each nonblank line of a multiline selection separately.
+
+**To hide an image**, select the entire embed, including the `!`, brackets and any width setting. You can also type the markers yourself. Replace `pass.png` below with an image from your vault.
 
 ```markdown
-Meet at the west entrance.
-The booking code is ++Q7K4++.
+Meet ++Riley Chen++ at the west entrance at **10:30**.
 
-++![[ticket.png]]++
+++The production budget is $18,500, including installation.++
+
+++![[pass.png|610]]++
 ```
 
 If a selection mixes marked and unmarked text, handle each part separately. The editor command skips note properties and fenced code blocks.
@@ -27,6 +34,8 @@ If a selection mixes marked and unmarked text, handle each part separately. The 
 Search for **Privacy Lens** in the command palette. **Toggle mask on selection** adds or removes markers. **Toggle all marked text in this view** temporarily shows or hides marked passages in the current pane. Opening another note or switching modes resets that temporary reveal. Assign shortcuts under **Settings → Hotkeys**.
 
 ## Choose a ribbon mode
+
+![The same note with the workspace blurred, only marked items blurred, only headings visible, and everything visible.](./docs/images/modes.png)
 
 | Button | What you see |
 | --- | --- |
@@ -36,6 +45,12 @@ Search for **Privacy Lens** in the command palette. **Toggle mask on selection**
 | Open eye | Shows everything, including marked passages. The markers stay in the file. |
 
 Mode changes apply across windows. Adding a mask while **Reveal all** is active switches back to the crossed-out eye so you can see the new blur.
+
+## Exporting to PDF
+
+**Check the exported file before sharing.** In tests with Privacy Lens 1.0.1 and Obsidian 1.16.2 on Windows, Obsidian’s built-in PDF exporter produced the same page in all four modes. Text and embedded PNGs wrapped in `++` stayed blurred even with **Reveal all** selected. Unmarked content stayed visible even with **Hide all** or **Show headings only** selected.
+
+For sensitive material, make a copy of the note, remove the private text and image embeds, then export the copy. Blur alone cannot guarantee permanent redaction.
 
 ## Settings
 
