@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Privacy Lens CSS checks</title>
+<link rel="stylesheet" href="../styles.css">
+<main class="workspace-leaf-content pl-live">
+  <div class="markdown-source-view">
+    <div class="cm-editor cm-focused"><div class="cm-content">
+      <div class="cm-line HyperMD-header" id="heading">Title</div>
+      <div class="cm-line cm-active" id="line">Word <span class="pl-delimiter">++</span><span class="pl-mask" id="masked">name</span><span class="pl-delimiter">++</span></div>
+    </div></div>
+  </div>
+  <div class="markdown-reading-view"><div class="markdown-rendered markdown-preview-section">
+    <div class="el-h2" id="h2"><h2>Heading</h2></div>
+    <div class="el-p" id="para"><p>Paragraph <span class="pl-mask" id="part">name</span></p></div>
+  </div></div>
+</main>
+<output id="result">No checks ran</output>
+<script>
+const root = document.querySelector('main');
+const output = document.querySelector('output');
+const failed = [];
+let count = 0;
+function check(mode, expected) {
+  root.className = 'workspace-leaf-content ' + mode;
+  for (const [id, px] of Object.entries(expected)) {
+    const filter = getComputedStyle(document.getElementById(id)).filter;
+    count++;
+    if (filter !== (px ? 'blur(' + px + 'px)' : 'none')) {
+      failed.push([mode, id, filter, px].join(' '));
+    }
+  }
+}
+check('pl-live', {heading: 0, line: 0, masked: 8, h2: 0, para: 0, part: 8});
+check('pl-live pl-clear', {line: 0, masked: 0, para: 0, part: 0});
+check('pl-live pl-show-marked', {masked: 0, part: 0});
+check('pl-live pl-headings', {heading: 0, line: 5, h2: 0, para: 5});
+check('pl-live pl-veiled', {heading: 5, line: 5, h2: 5, para: 5});
+check('pl-live pl-veiled pl-caret', {heading: 5, line: 0, h2: 5, para: 5});
+check('', {masked: 0, part: 8});
+document.getElementById('masked').classList.add('pl-editing');
+check('pl-live', {masked: 0});
+root.querySelector('.cm-focused').classList.remove('cm-focused');
+check('pl-live', {masked: 8});
+output.textContent = failed.length ? 'FAIL ' + failed.join(' | ') : 'PASS ' + count;
+</script>
+</html>

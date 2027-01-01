@@ -1,0 +1,63 @@
+/* Each surface is scoped to the view that owns it. Do not dim the ribbon
+   itself. Hiding is immediate, even when animations are enabled. */
+.pl-button[aria-pressed="true"] {
+  background-color: var(--background-modifier-hover);
+  color: var(--interactive-accent);
+}
+
+.pl-hide-tabs :is(.workspace-tab-header-inner-title, #quick-explorer),
+.pl-panel > :is(.view-header, .view-content),
+.pl-veiled:not(.pl-panel) :is(.view-header-title-container, .inline-title),
+.pl-private-path,
+:is(.pl-veiled, .pl-headings) .metadata-container,
+.pl-veiled .markdown-source-view .cm-line,
+.pl-headings .markdown-source-view .cm-line:not(.HyperMD-header),
+:is(.pl-veiled, .pl-headings) .markdown-source-view :is(.cm-embed-block, .cm-callout),
+.pl-veiled .markdown-reading-view .markdown-preview-section > :not(.mod-header, .mod-footer),
+.pl-headings .markdown-reading-view .markdown-preview-section > :not(
+  .mod-header, .mod-footer, .el-h1, .el-h2, .el-h3, .el-h4, .el-h5, .el-h6,
+  h1, h2, h3, h4, h5, h6
+) {
+  filter: blur(var(--pl-blur, 5px));
+}
+
+.pl-hide-tabs.pl-tab-hover :is(.workspace-tab-header-inner-title, #quick-explorer):hover,
+.pl-panel.pl-on-hover > :is(.view-header, .view-content):hover,
+.pl-veiled.pl-on-hover :is(.view-header-title-container, .inline-title):hover,
+.pl-on-hover .pl-private-path:hover,
+:is(.pl-veiled, .pl-headings).pl-on-hover .metadata-container:hover,
+:is(.pl-veiled, .pl-headings).pl-on-hover .markdown-source-view :is(.cm-line, .cm-embed-block, .cm-callout):hover,
+:is(.pl-veiled, .pl-headings).pl-on-hover .markdown-reading-view .markdown-preview-section > :hover,
+:is(.pl-veiled, .pl-headings).pl-caret .markdown-source-view .cm-focused .cm-line.cm-active,
+.pl-veiled.pl-caret .inline-title:focus-within {
+  filter: none;
+}
+
+/* Reading view and Live Preview both use text spans grouped by mask id.
+   Inline filters preserve text wrapping, including runs split across links. */
+.markdown-rendered:not(.cm-content *) .pl-delimiter {
+  display: none;
+}
+
+.pl-live .cm-line .pl-delimiter {
+  font-size: 0;
+  letter-spacing: 0;
+}
+
+:where(.markdown-rendered:not(.cm-content *), .pl-live .cm-content) .pl-mask {
+  filter: blur(var(--pl-local, 8px));
+  cursor: help;
+}
+
+.pl-live .cm-focused .cm-content .pl-mask.pl-editing,
+.pl-mask.pl-revealed,
+:is(.pl-clear, .pl-show-marked) .pl-mask {
+  filter: none;
+  cursor: inherit;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pl-mask.pl-revealed {
+    transition: filter var(--pl-duration, 200ms) ease-out;
+  }
+}
