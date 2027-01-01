@@ -43,7 +43,8 @@ Open **Settings → Privacy Lens** to adjust the following.
 
 - To mark a **private note**, add `#private` to the body or `private` to its tags property. For more tags or private folders, enter comma-separated lists. A path such as `Work/Clients` includes all its subfolders.
 - Under **Screen privacy**, choose a startup mode and an idle timeout in seconds (`0` disables it). You can reveal a block on hover or show the active line while typing.
-- Under **Selected text and images**, choose hover or double-click to reveal a mask, adjust the transition, or disable masks in Live Preview. Screen and selection blur strengths have separate sliders.
+- Under **Selected text and images**, hover reveals a mask instantly. Double-click has an adjustable transition. You can turn off masks in Live Preview.
+- Screen blur and selection blur have separate sliders. If a whole line or paragraph is blurred, marked text and images use only that same screen blur. When the surrounding text is visible again, the selection keeps its own protection.
 
 ## Install manually
 

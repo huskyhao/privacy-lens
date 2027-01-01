@@ -17,7 +17,7 @@ function decorate(piece: Piece, from: number, to: number, id?: string): void {
     const end = Math.min(to, piece.to) - piece.from;
     if (end < text.length) text.splitText(end);
     const selected = from > piece.from ? text.splitText(from - piece.from) : text;
-    element = text.ownerDocument.createElement("span");
+    element = createSpan();
     selected.replaceWith(element);
     element.append(selected);
   } else {

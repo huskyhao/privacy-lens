@@ -1,7 +1,7 @@
 {
   "id": "privacy-lens",
   "name": "Privacy Lens",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAppVersion": "1.16.0",
   "description": "Blur selected text and images, hide private notes, or show only headings with four ribbon controls.",
   "author": "huskyhao",

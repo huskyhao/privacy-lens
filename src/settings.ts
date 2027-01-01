@@ -78,7 +78,8 @@ export class LensSettings extends PluginSettingTab {
             control: { type: "slider", key: "maskStrength", min: 1, max: 20, step: 1, displayFormat: n => n + " px" },
           },
           {
-            name: tr("Reveal duration", "显示动画时长"),
+            name: tr("Double-click reveal duration", "双击显示动画时长"),
+            desc: tr("Hover always reveals the selection instantly.", "鼠标悬停时始终立即显示。"),
             control: { type: "slider", key: "duration", min: 0, max: 500, step: 25, displayFormat: n => n + " ms" },
           },
         ],

@@ -6,13 +6,21 @@
 <main class="workspace-leaf-content pl-live">
   <div class="markdown-source-view">
     <div class="cm-editor cm-focused"><div class="cm-content">
-      <div class="cm-line HyperMD-header" id="heading">Title</div>
-      <div class="cm-line cm-active" id="line">Word <span class="pl-delimiter">++</span><span class="pl-mask" id="masked">name</span><span class="pl-delimiter">++</span></div>
+      <div class="cm-line HyperMD-header" id="heading">Title <span class="pl-mask" id="titleMask">人名</span></div>
+      <div class="cm-line cm-active" id="line">Word <span class="pl-delimiter">++</span><span class="pl-mask" id="masked">name</span><span class="pl-delimiter">++</span>
+        <span class="pl-mask" id="lineZh">车票</span> <img class="pl-mask" id="lineImage" alt="Ticket">
+      </div>
+      <div class="cm-embed-block markdown-rendered" id="widget">
+        <span class="internal-embed image-embed pl-mask" id="widgetMask"><img alt="Photo"></span>
+      </div>
     </div></div>
   </div>
   <div class="markdown-reading-view"><div class="markdown-rendered markdown-preview-section">
-    <div class="el-h2" id="h2"><h2>Heading</h2></div>
-    <div class="el-p" id="para"><p>Paragraph <span class="pl-mask" id="part">name</span></p></div>
+    <div class="el-h2" id="h2"><h2>Heading <span class="pl-mask" id="h2Mask">人名</span></h2></div>
+    <div class="el-p" id="para"><p>Paragraph <span class="pl-mask" id="part">name</span>
+      <span class="pl-mask" id="partZh">车票</span>
+      <span class="internal-embed image-embed pl-mask" id="partImage"><img alt="Ticket"></span>
+    </p></div>
   </div></div>
 </main>
 <output id="result">No checks ran</output>
@@ -38,6 +46,49 @@ check('pl-live pl-headings', {heading: 0, line: 5, h2: 0, para: 5});
 check('pl-live pl-veiled', {heading: 5, line: 5, h2: 5, para: 5});
 check('pl-live pl-veiled pl-caret', {heading: 5, line: 0, h2: 5, para: 5});
 check('', {masked: 0, part: 8});
+
+// Each body item should be blurred exactly once. In headings-only mode,
+// the heading itself remains clear, but its marked text stays private.
+for (const globalMode of ['pl-veiled', 'pl-headings']) {
+  const mode = 'pl-live ' + globalMode;
+  const headingBlur = globalMode === 'pl-veiled' ? 5 : 0;
+  const headingMask = headingBlur ? 0 : 8;
+  check(mode, {
+    heading: headingBlur, titleMask: headingMask, h2: headingBlur, h2Mask: headingMask,
+    line: 5, masked: 0, lineZh: 0, lineImage: 0, widget: 5, widgetMask: 0,
+    para: 5, part: 0, partZh: 0, partImage: 0
+  });
+  check(mode + ' pl-caret', {
+    line: 0, masked: 8, lineZh: 8, lineImage: 8, widget: 5, widgetMask: 0,
+    para: 5, part: 0, partZh: 0, partImage: 0
+  });
+  check('pl-live', {
+    heading: 0, titleMask: 8, h2: 0, h2Mask: 8,
+    line: 0, masked: 8, lineZh: 8, lineImage: 8, widget: 0, widgetMask: 8,
+    para: 0, part: 8, partZh: 8, partImage: 8
+  });
+}
+
+// A saved pre-upgrade animation duration must not delay a hover reveal.
+root.style.setProperty('--pl-duration', '200ms');
+const hoverMode = 'pl-live pl-hover';
+const hoverIds = ['masked', 'lineZh', 'lineImage', 'widgetMask', 'part', 'partZh', 'partImage'];
+const hoverFilters = px => Object.fromEntries(hoverIds.map(id => [id, px]));
+check(hoverMode, hoverFilters(8));
+for (const id of hoverIds) {
+  const el = document.getElementById(id);
+  el.classList.add('pl-revealed');
+  const duration = getComputedStyle(el).transitionDuration;
+  count++;
+  if (!duration.split(',').every(value => parseFloat(value) === 0)) {
+    failed.push(hoverMode + ' ' + id + ' transition-duration ' + duration + ' expected 0s');
+  }
+}
+check(hoverMode, hoverFilters(0));
+for (const id of hoverIds) document.getElementById(id).classList.remove('pl-revealed');
+check(hoverMode, hoverFilters(8));
+root.style.removeProperty('--pl-duration');
+
 document.getElementById('masked').classList.add('pl-editing');
 check('pl-live', {masked: 0});
 root.querySelector('.cm-focused').classList.remove('cm-focused');

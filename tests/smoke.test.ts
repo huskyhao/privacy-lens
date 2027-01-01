@@ -77,6 +77,8 @@ test("release bundle in a synthetic vault", async t => {
     globalThis[key] = window[key];
   }
   globalThis.activeDocument = document;
+  globalThis.createSpan = () => document.createElement("span");
+  t.after(() => { delete globalThis.createSpan; });
   globalThis.activeWindow = window;
   window.HTMLElement.prototype.setCssProps = function(props) {
     for (const [key, value] of Object.entries(props)) this.style.setProperty(key, value);
@@ -86,7 +88,19 @@ test("release bundle in a synthetic vault", async t => {
   const stylesheet = document.createElement("style");
   stylesheet.textContent = readFileSync(require.resolve("../styles.css"), "utf8");
   document.head.append(stylesheet);
-  const blurred = (el: Element) => window.getComputedStyle(el).filter.startsWith("blur(");
+  const blurred = (el: Element) => {
+    const filter = window.getComputedStyle(el).filter;
+    // jsdom leaves var() unresolved. Follow the inherited override here.
+    // tests/styles.html independently checks computed values in Chromium.
+    const local = filter.match(/^var\(--pl-inner-filter,\s*(.*)\)$/);
+    if (!local) return filter.startsWith("blur(");
+    for (let node: Element | null = el; node; node = node.parentElement) {
+      const value = window.getComputedStyle(node).getPropertyValue("--pl-inner-filter").trim();
+      if (value === "initial") break;
+      if (value) return value.startsWith("blur(");
+    }
+    return local[1].startsWith("blur(");
+  };
 
   const Plugin = loadBundle();
   const publicNote = new MarkdownView(new TFile("Plan.md"));
@@ -148,22 +162,28 @@ test("release bundle in a synthetic vault", async t => {
     assert.deepEqual(plugin.ribbon.map(item => item.icon), ["eye-closed", "eye-off", "glasses", "eye"]);
     const preview = document.createElement("div");
     preview.className = "markdown-reading-view";
-    preview.innerHTML = '<div class="markdown-preview-section"><div class="el-h2">Heading</div><div class="el-p">Body</div></div>';
+    preview.innerHTML = '<div class="markdown-preview-section markdown-rendered"><div class="el-h2">Heading</div><div class="el-p">Body ++text++</div></div>';
+    for (const process of plugin.processors) process(preview, {});
+    const marked = preview.querySelector(".pl-mask");
     const heading = preview.querySelector(".el-h2");
     const body = preview.querySelector(".el-p");
     root.append(preview);
     buttons[0].click();
     assert.ok(blurred(heading) && blurred(body));
+    assert.ok(!blurred(marked));
     assert.ok(root.matches(".pl-veiled") && diary.containerEl.matches(".pl-veiled"));
     assert.ok(explorer.matches(".pl-veiled.pl-panel"));
     buttons[1].click();
+    assert.ok(!blurred(body) && blurred(marked));
     assert.ok(!root.matches(".pl-veiled") && diary.containerEl.matches(".pl-veiled"));
     assert.ok(!explorer.matches(".pl-panel"));
     buttons[2].click();
     assert.ok(!blurred(heading) && blurred(body));
+    assert.ok(!blurred(marked));
     assert.ok(root.matches(".pl-headings") && diary.containerEl.matches(".pl-headings"));
     buttons[3].click();
     assert.ok(!blurred(heading) && !blurred(body));
+    assert.ok(!blurred(marked));
     preview.remove();
     assert.ok(root.matches(".pl-clear") && diary.containerEl.matches(".pl-clear"));
     assert.ok(!root.matches(".pl-headings,.pl-veiled"));

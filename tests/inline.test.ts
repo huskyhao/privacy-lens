@@ -89,6 +89,8 @@ test("reading mode preserves formatting, actual link and image nodes, and litera
   );
   t.after(() => window.close());
   const { body } = window.document;
+  globalThis.createSpan = () => window.document.createElement("span");
+  t.after(() => { delete globalThis.createSpan; });
   const link = body.querySelector("a");
   const img = body.querySelector("img");
   const before = body.textContent;

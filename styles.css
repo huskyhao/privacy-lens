@@ -19,6 +19,9 @@
   h1, h2, h3, h4, h5, h6
 ) {
   filter: blur(var(--pl-blur, 5px));
+  /* This surface already masks its descendants. Suppress their own blur
+     only while the surface's filter is active, including in private notes. */
+  --pl-inner-filter: none;
 }
 
 .pl-hide-tabs.pl-tab-hover :is(.workspace-tab-header-inner-title, #quick-explorer):hover,
@@ -31,6 +34,8 @@
 :is(.pl-veiled, .pl-headings).pl-caret .markdown-source-view .cm-focused .cm-line.cm-active,
 .pl-veiled.pl-caret .inline-title:focus-within {
   filter: none;
+  /* Revealing a whole line must not reveal a marked passage by accident. */
+  --pl-inner-filter: initial;
 }
 
 /* Reading view and Live Preview both use text spans grouped by mask id.
@@ -45,8 +50,12 @@
 }
 
 :where(.markdown-rendered:not(.cm-content *), .pl-live .cm-content) .pl-mask {
-  filter: blur(var(--pl-local, 8px));
+  filter: var(--pl-inner-filter, blur(var(--pl-local, 8px)));
   cursor: help;
+}
+
+.pl-hover .pl-mask {
+  transition: none;
 }
 
 .pl-live .cm-focused .cm-content .pl-mask.pl-editing,
@@ -57,7 +66,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .pl-mask.pl-revealed {
+  .pl-double .pl-mask.pl-revealed {
     transition: filter var(--pl-duration, 200ms) ease-out;
   }
 }

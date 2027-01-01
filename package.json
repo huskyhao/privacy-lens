@@ -1,6 +1,6 @@
 {
   "name": "privacy-lens",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Blur selected text and images, hide private notes, or show only headings with four ribbon controls.",
   "main": "main.js",
   "scripts": {
